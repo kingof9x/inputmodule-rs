@@ -71,6 +71,9 @@ pub enum CommandVals {
     PwmFreq = 0x1E,
     DebugMode = 0x1F,
     Version = 0x20,
+    /// Dim the LEDs by lowering the current they get, instead of their brightness values, so dim
+    /// pictures keep all their shades. 0-255, 255 being the most current the firmware allows.
+    GlobalCurrent = 0x30,
 }
 
 #[derive(num_derive::FromPrimitive)]
@@ -211,6 +214,10 @@ pub enum Command {
     GetPwmFreq,
     SetDebugMode(bool),
     GetDebugMode,
+    /// Set how much current the LEDs get (0-255 of the most the firmware allows)
+    #[cfg(feature = "ledmatrix")]
+    SetGlobalCurrent(u8),
+    GetGlobalCurrent,
     _Unknown,
 }
 
@@ -396,6 +403,11 @@ pub fn parse_module_command(count: usize, buf: &[u8]) -> Option<Command> {
                 Command::SetDebugMode(debug_mode == 1)
             } else {
                 Command::GetDebugMode
+            }),
+            Some(CommandVals::GlobalCurrent) => Some(if let Some(current) = arg {
+                Command::SetGlobalCurrent(current)
+            } else {
+                Command::GetGlobalCurrent
             }),
             _ => None,
         }
@@ -633,6 +645,16 @@ pub fn handle_command(
         Command::GetDebugMode => {
             let mut response: [u8; 32] = [0; 32];
             response[0] = state.debug_mode as u8;
+            Some(response)
+        }
+        Command::SetGlobalCurrent(current) => {
+            state.global_current = *current;
+            let _ = matrix.set_scaling(led_scaling(state));
+            None
+        }
+        Command::GetGlobalCurrent => {
+            let mut response: [u8; 32] = [0; 32];
+            response[0] = state.global_current;
             Some(response)
         }
         _ => handle_generic_command(command),
