@@ -49,6 +49,7 @@ jobs:
         with:
           name: ledmatrix.uf2
           path: target/thumbv6m-none-eabi/release/ledmatrix.uf2
+          retention-days: 7
 
   cli-windows:
     name: Build Windows command line tool
@@ -70,6 +71,7 @@ jobs:
         with:
           name: inputmodule-control.exe
           path: target/x86_64-pc-windows-msvc/release/inputmodule-control.exe
+          retention-days: 7
 
   # Same steps as the "Build GUI" job in software.yml
   gui:
