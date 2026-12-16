@@ -7,6 +7,7 @@ use cortex_m::delay::Delay;
 //use defmt::*;
 use defmt_rtt as _;
 use embedded_hal::digital::v2::{InputPin, OutputPin};
+use embedded_hal::watchdog::{Watchdog as _, WatchdogDisable as _, WatchdogEnable as _};
 
 use rp2040_hal::{
     gpio::bank0::Gpio29,
@@ -32,6 +33,10 @@ enum SleepMode {
 const SLEEP_MODE: SleepMode = SleepMode::Fading;
 
 const STARTUP_ANIMATION: bool = true;
+
+/// Restart the panel if the main loop hasn't come round for this long (8 s; the RP2040
+/// watchdog can count at most about 8.3 s).
+const WATCHDOG_TIMEOUT_US: u32 = 8_000_000;
 
 /// Go to sleep after 60s awake
 const SLEEP_TIMEOUT: u64 = 60_000_000;
@@ -125,7 +130,7 @@ use bsp::hal::{
     watchdog::Watchdog,
     Timer,
 };
-use fugit::RateExtU32;
+use fugit::{ExtU32, RateExtU32};
 
 // USB Device support
 use usb_device::{class_prelude::*, prelude::*};
@@ -304,7 +309,16 @@ fn main() -> ! {
     let mut last_sleep_reason: Option<SleepReason>;
     let mut last_host_sleep = sleep.is_low().unwrap();
 
+    // Restart the panel by itself if the main loop ever stops running (for example the LED
+    // controller or the USB stack getting stuck). Without this a stuck panel stays dark and
+    // Windows shows it as "not functioning" until the laptop is restarted. After a restart the
+    // panel shows up again on USB and the app on the computer reconnects to it.
+    // The loop normally comes round many times a second; the slowest step is the sleep fade
+    // (about a second each way), well inside the 8 seconds.
+    watchdog.start(WATCHDOG_TIMEOUT_US.micros());
+
     loop {
+        watchdog.feed();
         last_sleep_reason = sleep_reason;
 
         state.debug_mode = dip1.is_low().unwrap();
@@ -430,6 +444,9 @@ fn main() -> ! {
                         // Handle bootloader command without any delay
                         // No need, it'll reset the device anyways
                         (Some(c @ Command::BootloaderReset), _) => {
+                            // Stop the watchdog first, or it would restart the panel out of
+                            // the bootloader halfway through a firmware update.
+                            watchdog.disable();
                             handle_command(&c, &mut state, &mut matrix, random);
                         }
                         (Some(command), _) => {
