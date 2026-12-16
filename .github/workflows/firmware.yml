@@ -91,6 +91,7 @@ jobs:
             target/thumbv6m-none-eabi/release/ledmatrix_10k.uf2
             # EVT (27k) resistor
             target/thumbv6m-none-eabi/release/ledmatrix_evt.uf2
+          retention-days: 7
 
       - name: Upload b1display files
         uses: actions/upload-artifact@v4
@@ -99,6 +100,7 @@ jobs:
           path: |
             target/thumbv6m-none-eabi/release/b1display.bin
             target/thumbv6m-none-eabi/release/b1display.uf2
+          retention-days: 7
 
       - name: Upload c1minimal files
         uses: actions/upload-artifact@v4
@@ -107,6 +109,7 @@ jobs:
           path: |
             target/thumbv6m-none-eabi/release/c1minimal.bin
             target/thumbv6m-none-eabi/release/c1minimal.uf2
+          retention-days: 7
 
   linting:
     name: Linting

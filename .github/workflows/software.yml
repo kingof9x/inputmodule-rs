@@ -83,6 +83,7 @@ jobs:
       with:
         name: inputmodule-control
         path: target/x86_64-unknown-linux-gnu/release/inputmodule-control
+        retention-days: 7
 
   build-windows:
     name: Build Windows
@@ -108,6 +109,7 @@ jobs:
       with:
         name: inputmodule-control.exe
         path: target/x86_64-pc-windows-msvc/release/inputmodule-control.exe
+        retention-days: 7
 
   # Or manually with
   # pyinstaller --onefile --windowed --add-data 'res;res' ledmatrix_control.py
