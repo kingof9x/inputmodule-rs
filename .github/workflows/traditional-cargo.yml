@@ -8,11 +8,19 @@ on:
       - main
       - dev-*
     paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'LICENSE*'
+      - '.claude/**'
       - '*.py'
   pull_request:
     branches:
       - '*'
     paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'LICENSE*'
+      - '.claude/**'
       - '*.py'
 
 env:

@@ -6,12 +6,20 @@ on:
       - main
       - dev-*
     paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'LICENSE*'
+      - '.claude/**'
       - '*.py'
       - 'inputmodule-control/**'
   pull_request:
     branches:
       - '*'
     paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'LICENSE*'
+      - '.claude/**'
       - '*.py'
       - 'inputmodule-control/**'
 
