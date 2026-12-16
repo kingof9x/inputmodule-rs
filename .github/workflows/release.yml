@@ -8,6 +8,13 @@ on:
   push:
     branches:
       - main
+    # A change that only touches docs (README, CLAUDE.md, docs/...) has nothing
+    # new to release, so it doesn't make a new "build N". Run workflow still works.
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'LICENSE*'
+      - '.claude/**'
   workflow_dispatch:
 
 permissions:

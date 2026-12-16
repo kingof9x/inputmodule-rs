@@ -1,5 +1,15 @@
 # Claude Code notes
 
+## Builds
+
+- Pull requests that only change docs (`*.md` files such as README or CLAUDE.md, `docs/`,
+  `LICENSE`, `.claude/`) must not run builds. The workflows skip them with `paths-ignore`;
+  keep those filters when you add or change a workflow trigger.
+- Keep docs-only changes in their own PR rather than mixing them into code PRs, and say in the
+  PR description that no test build will run.
+- A docs-only merge to main doesn't make a new "build N" release. "Run workflow" on Release
+  still builds one by hand.
+
 ## Secrets in commands
 
 Commands approved with "Yes, and don't ask again" are saved word for word in

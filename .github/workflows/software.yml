@@ -6,6 +6,10 @@ on:
       - main
       - dev-*
     paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'LICENSE*'
+      - '.claude/**'
       - 'b1display/**'
       - 'c1minimal/**'
       - 'fl16-inputmodules/**'
@@ -14,6 +18,10 @@ on:
     branches:
       - '*'
     paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'LICENSE*'
+      - '.claude/**'
       - 'b1display/**'
       - 'c1minimal/**'
       - 'fl16-inputmodules/**'
